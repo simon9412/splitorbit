@@ -1,0 +1,133 @@
+{
+  "network": "Stellar testnet",
+  "settlement_id": "783caa9fd51013810b2fe8774d7460a3cfba484ed0b705c211f5a92b0a6e04ff",
+  "members": {
+    "A": "GBWDKBFNEI2HI5W6BRGKP2RDMPGVOZQ5DR6IHSQFYUC3GO46M2SPQK24",
+    "B": "GAYIC6M6SY4WBSIGKZA5EJCFE27UXNOT26VJJTCPJSZTWNF76LDT6GKR",
+    "C": "GDWGZA5W5ITCAF2SKGZ5DXS3BBPGJTCQYRBXMVZ3VA6XUCWWH27DMC3J"
+  },
+  "expenses": [
+    {
+      "payer": "A",
+      "amount_xlm": "10",
+      "participants": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "晚餐",
+      "shares_xlm": {
+        "A": "3.3333334",
+        "B": "3.3333333",
+        "C": "3.3333333"
+      }
+    },
+    {
+      "payer": "B",
+      "amount_xlm": "4",
+      "participants": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "打车",
+      "shares_xlm": {
+        "A": "1.3333334",
+        "B": "1.3333333",
+        "C": "1.3333333"
+      }
+    }
+  ],
+  "balances_xlm": {
+    "A": "5.3333332",
+    "B": "-0.6666666",
+    "C": "-4.6666666"
+  },
+  "transfers": [
+    {
+      "from": "C",
+      "to": "A",
+      "amount_xlm": "4.6666666",
+      "entry_key": "548cca9e76e5dc4177b0441b6bb05d76f4760f41415918ca732cf2430638b895",
+      "memo": "SO-RD3-548cca9e76e5",
+      "status": "pending",
+      "tx_hash": null,
+      "explorer_tx": null
+    },
+    {
+      "from": "B",
+      "to": "A",
+      "amount_xlm": "0.6666666",
+      "entry_key": "5a51a93f5673e91335f19ee485d479f19084243fcb40cdc687427422e1b5fd01",
+      "memo": "SO-RD3-5a51a93f5673",
+      "status": "executed",
+      "tx_hash": "5d6a4a5d822a40fe98c3e05744b0665001b52bf77dd0a7366ebfe61f04bbe660",
+      "explorer_tx": "https://stellar.expert/explorer/testnet/tx/5d6a4a5d822a40fe98c3e05744b0665001b52bf77dd0a7366ebfe61f04bbe660"
+    }
+  ],
+  "payment_instructions": [
+    {
+      "from": "C",
+      "to": "A",
+      "source_public": "GDWGZA5W5ITCAF2SKGZ5DXS3BBPGJTCQYRBXMVZ3VA6XUCWWH27DMC3J",
+      "destination_public": "GBWDKBFNEI2HI5W6BRGKP2RDMPGVOZQ5DR6IHSQFYUC3GO46M2SPQK24",
+      "amount_xlm": "4.6666666",
+      "memo": "SplitOrbit settle"
+    },
+    {
+      "from": "B",
+      "to": "A",
+      "source_public": "GAYIC6M6SY4WBSIGKZA5EJCFE27UXNOT26VJJTCPJSZTWNF76LDT6GKR",
+      "destination_public": "GBWDKBFNEI2HI5W6BRGKP2RDMPGVOZQ5DR6IHSQFYUC3GO46M2SPQK24",
+      "amount_xlm": "0.6666666",
+      "memo": "SplitOrbit settle"
+    }
+  ],
+  "mode": "dry-run",
+  "execution": [
+    {
+      "from": "C",
+      "to": "A",
+      "amount_xlm": "4.6666666",
+      "entry_key": "548cca9e76e5dc4177b0441b6bb05d76f4760f41415918ca732cf2430638b895",
+      "memo": "SO-RD3-548cca9e76e5",
+      "status": "pending",
+      "tx_hash": null,
+      "explorer_tx": null,
+      "action": "dry_run_preview"
+    },
+    {
+      "from": "B",
+      "to": "A",
+      "amount_xlm": "0.6666666",
+      "entry_key": "5a51a93f5673e91335f19ee485d479f19084243fcb40cdc687427422e1b5fd01",
+      "memo": "SO-RD3-5a51a93f5673",
+      "status": "executed",
+      "tx_hash": "5d6a4a5d822a40fe98c3e05744b0665001b52bf77dd0a7366ebfe61f04bbe660",
+      "explorer_tx": "https://stellar.expert/explorer/testnet/tx/5d6a4a5d822a40fe98c3e05744b0665001b52bf77dd0a7366ebfe61f04bbe660",
+      "action": "dry_run_preview"
+    }
+  ],
+  "final_status": [
+    {
+      "from": "C",
+      "to": "A",
+      "amount_xlm": "4.6666666",
+      "entry_key": "548cca9e76e5dc4177b0441b6bb05d76f4760f41415918ca732cf2430638b895",
+      "memo": "SO-RD3-548cca9e76e5",
+      "status": "pending",
+      "tx_hash": null,
+      "explorer_tx": null
+    },
+    {
+      "from": "B",
+      "to": "A",
+      "amount_xlm": "0.6666666",
+      "entry_key": "5a51a93f5673e91335f19ee485d479f19084243fcb40cdc687427422e1b5fd01",
+      "memo": "SO-RD3-5a51a93f5673",
+      "status": "executed",
+      "tx_hash": "5d6a4a5d822a40fe98c3e05744b0665001b52bf77dd0a7366ebfe61f04bbe660",
+      "explorer_tx": "https://stellar.expert/explorer/testnet/tx/5d6a4a5d822a40fe98c3e05744b0665001b52bf77dd0a7366ebfe61f04bbe660"
+    }
+  ]
+}

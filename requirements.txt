@@ -1,0 +1,4 @@
+# 仅 testnet 实转（demo.py --execute / testnet_transfer.py / core/settle.py main）需要；
+# 离线自测与 demo dry-run 纯 Python 3 标准库，零依赖。
+stellar-sdk==17.0.2
+requests==2.34.2

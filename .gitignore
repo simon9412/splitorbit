@@ -1,0 +1,9 @@
+# 私钥与本地状态永不进仓
+accounts.local.json
+*.local.json
+.venv/
+__pycache__/
+*.pyc
+.env
+*.pem
+*.key

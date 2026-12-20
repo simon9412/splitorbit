@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SplitOrbit · 多人分账，Stellar testnet 结算</title>
+<style>
+  :root{
+    --bg:#070b1d; --bg2:#0d1430; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
+    --line:rgba(160,175,255,.18); --ink:#f2f4ff; --mut:#9aa6cf; --dim:#6b76a3;
+    --vio:#7c5cff; --cyan:#22d3ee; --pink:#f472b6; --ok:#34d399; --bad:#fb7185; --warn:#fbbf24;
+    --grad:linear-gradient(92deg,var(--vio),var(--cyan));
+    --r:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(900px 480px at 85% -10%,rgba(124,92,255,.38),transparent 60%),
+      radial-gradient(760px 420px at -10% 22%,rgba(34,211,238,.22),transparent 60%),
+      radial-gradient(600px 500px at 55% 115%,rgba(244,114,182,.16),transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg));
+    background-attachment:fixed;color:var(--ink);font-size:14px;line-height:1.55;min-height:100vh}
+  .wrap{max-width:1020px;margin:0 auto;padding:26px 16px 64px}
+  /* ---------- hero ---------- */
+  header{position:relative;padding:10px 2px 4px}
+  .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{position:relative;width:52px;height:52px;flex:none}
+  .logo .core{position:absolute;inset:15px;border-radius:50%;background:var(--grad);
+    box-shadow:0 0 26px rgba(124,92,255,.85)}
+  .logo .ring{position:absolute;inset:4px 0;border:2px solid rgba(34,211,238,.75);border-radius:50%;
+    transform:rotate(-18deg) scaleY(.42)}
+  .logo .sat{position:absolute;right:1px;top:9px;width:9px;height:9px;border-radius:50%;
+    background:var(--pink);box-shadow:0 0 12px var(--pink)}
+  h1{font-size:clamp(28px,5.4vw,40px);letter-spacing:.5px;line-height:1.1}
+  h1 .orbit{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{color:var(--mut);font-size:14px;margin-top:4px}
+  .badge{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(34,211,238,.5);
+    color:var(--cyan);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600;white-space:nowrap}
+  .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);
+    box-shadow:0 0 8px var(--ok)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 4px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;
+    backdrop-filter:blur(8px)}
+  .stat .k{color:var(--mut);font-size:12px}
+  .stat .v{font-size:clamp(18px,3.6vw,25px);font-weight:800;font-variant-numeric:tabular-nums;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v small{font-size:13px;color:var(--mut);font-weight:600}
+  /* ---------- steps ---------- */
+  nav.steps{display:flex;gap:6px;margin:18px 0;background:rgba(255,255,255,.04);
+    border:1px solid var(--line);border-radius:999px;padding:6px}
+  nav.steps button{flex:1;border:none;background:transparent;color:var(--mut);border-radius:999px;
+    padding:10px 6px;font-size:15px;font-weight:600;cursor:pointer;transition:.18s}
+  nav.steps button small{display:block;font-size:11px;font-weight:400;color:var(--dim);margin-top:1px}
+  nav.steps button.on{background:var(--grad);color:#fff;box-shadow:0 6px 22px rgba(124,92,255,.45)}
+  nav.steps button.on small{color:rgba(255,255,255,.82)}
+  /* ---------- layout / cards ---------- */
+  .page{display:none}.page.on{display:block;animation:rise .25s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .stat{padding:11px 12px}nav.steps button{font-size:13.5px}nav.steps button small{display:none}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;
+    margin-bottom:16px;backdrop-filter:blur(8px);box-shadow:0 14px 34px rgba(0,0,0,.28)}
+  .card h2{font-size:16.5px;margin-bottom:6px;display:flex;align-items:center;gap:9px}
+  .card h2 .no{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;
+    border-radius:50%;background:var(--grad);color:#fff;font-size:12.5px;font-weight:800;flex:none}
+  .hint{color:var(--mut);font-size:12.5px;margin-bottom:8px}
+  label{display:block;font-size:12px;color:var(--mut);margin:13px 0 5px;font-weight:600}
+  input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;
+    font-size:14.5px;background:rgba(7,11,29,.55);color:var(--ink);outline:none;transition:.15s}
+  input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+  input::placeholder{color:var(--dim)}
+  select option{background:#121a3d}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  @media(max-width:430px){.row{flex-direction:column}}
+  /* ---------- buttons / chips ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;
+    border-radius:999px;border:1px solid transparent;background:var(--grad);color:#fff;
+    font-size:14.5px;font-weight:700;cursor:pointer;margin-top:16px;
+    box-shadow:0 8px 24px rgba(124,92,255,.4);transition:.15s}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(124,92,255,.5)}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+  .btn.sm{padding:7px 15px;font-size:12.5px;margin-top:0}
+  .btn.danger{background:linear-gradient(92deg,#e11d48,#fb7185);box-shadow:0 8px 24px rgba(225,29,72,.4)}
+  .btn[disabled]{background:rgba(255,255,255,.1);color:var(--dim);box-shadow:none;cursor:not-allowed;transform:none}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;
+    background:rgba(255,255,255,.03);color:var(--mut);font-size:13.5px;transition:.15s}
+  .chip.on{border-color:transparent;background:var(--grad);color:#fff;font-weight:700;
+    box-shadow:0 5px 16px rgba(124,92,255,.4)}
+  /* ---------- people / expenses ---------- */
+  .ava{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:15px;flex:none}
+  .av0{background:linear-gradient(135deg,#7c5cff,#b18cff)} .av1{background:linear-gradient(135deg,#0891b2,#22d3ee)}
+  .av2{background:linear-gradient(135deg,#db2777,#f472b6)} .av3{background:linear-gradient(135deg,#d97706,#fbbf24)}
+  .av4{background:linear-gradient(135deg,#059669,#34d399)} .av5{background:linear-gradient(135deg,#4f46e5,#818cf8)}
+  .member{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid rgba(160,175,255,.1)}
+  .member:last-child{border-bottom:none}
+  .member .who{flex:1}
+  .member .join{color:var(--dim);font-size:11px;font-weight:400;margin-left:5px}
+  .member .pk{color:var(--mut);font-size:11px;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+  .member .nopk{color:var(--warn);font-size:11.5px;font-weight:600}
+  .exp{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid rgba(160,175,255,.1)}
+  .exp:last-child{border-bottom:none}
+  .exp .what{flex:1;font-weight:600}
+  .exp .meta{color:var(--mut);font-size:12px;font-weight:400}
+  .exp .amt{font-weight:800;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .del{border:none;background:none;color:var(--bad);cursor:pointer;font-size:13px;flex:none;padding:4px}
+  .empty{border:1.5px dashed var(--line);border-radius:14px;padding:30px 18px;text-align:center;
+    color:var(--mut);line-height:1.9}
+  .err{display:none;color:var(--bad);font-size:12.5px;margin-top:9px;font-weight:600}
+  .total{display:flex;justify-content:space-between;gap:10px;padding-top:14px;font-weight:800;
+    font-variant-numeric:tabular-nums}
+  .total .tv{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* ---------- nets / transfers ---------- */
+  .net{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid rgba(160,175,255,.1)}
+  .net:last-child{border-bottom:none}
+  .net .who{flex:1;font-weight:600}
+  .net .v{font-weight:800;font-size:16.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pos{color:var(--ok)}.neg{color:var(--bad)}.zero{color:var(--dim)}
+  .bar{height:7px;background:rgba(255,255,255,.08);border-radius:99px;margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;transition:width .4s ease}
+  .transfer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;
+    border:1px solid var(--line);border-radius:14px;margin-bottom:11px;background:var(--card2)}
+  .transfer .person{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+  .transfer .ava{width:30px;height:30px;font-size:12.5px}
+  .transfer .amt{font-weight:800;font-size:17px;margin-left:auto;white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .arrow{color:var(--cyan);font-weight:800}
+  .stroops{width:100%;color:var(--dim);font-size:11px;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+  .st{font-size:12px;border-radius:999px;padding:3px 12px;border:1px solid var(--line);
+    color:var(--mut);white-space:nowrap;font-weight:600}
+  .st.doing{border-color:rgba(251,191,36,.55);color:var(--warn)}
+  .st.ok{border-color:rgba(52,211,153,.55);color:var(--ok)}
+  .st.bad{border-color:rgba(251,113,133,.55);color:var(--bad)}
+  .hash{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--mut);
+    word-break:break-all;width:100%}
+  .hash a{color:var(--cyan)}
+  .note{font-size:12.5px;color:var(--mut);line-height:1.75}
+  .note b{color:var(--ink)}
+  .banner{display:none;border-radius:14px;padding:15px 18px;margin-bottom:16px;font-weight:700;
+    line-height:1.65}
+  .banner.done{background:rgba(52,211,153,.13);border:1px solid rgba(52,211,153,.5);color:var(--ok);
+    text-align:center;font-size:17px}
+  .banner.frozen{display:block;background:rgba(34,211,238,.09);border:1px solid rgba(34,211,238,.4);
+    color:var(--cyan);font-size:13px}
+  .banner.changed{display:block;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.45);
+    color:var(--warn);font-size:13px}
+  .banner .btn{margin:8px 0 0 10px}
+  /* ---------- modal / footer ---------- */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(3,5,16,.72);backdrop-filter:blur(4px);
+    align-items:center;justify-content:center;z-index:9;padding:16px}
+  .modal{background:#121a3d;border:1px solid var(--line);border-radius:20px;padding:24px;
+    max-width:360px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .modal h3{margin-bottom:8px}.modal p{color:var(--mut);font-size:13.5px;line-height:1.65}
+  .modal .row .btn{flex:1}
+  footer{color:var(--dim);font-size:12px;line-height:1.95;margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><div class="ring"></div><div class="core"></div><div class="sat"></div></div>
+      <div>
+        <h1>Split<span class="orbit">Orbit</span></h1>
+        <p class="tagline">多人分账，一键在 Stellar 上结清</p>
+      </div>
+      <span class="badge">Stellar testnet</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">组总支出</div><div class="v" id="statTotal">0 <small>XLM</small></div></div>
+      <div class="stat"><div class="k">成员</div><div class="v" id="statMembers">0 <small>人</small></div></div>
+      <div class="stat"><div class="k">结算清单</div><div class="v" id="statPlan">0 <small>笔转账</small></div></div>
+    </div>
+  </header>
+
+  <nav class="steps">
+    <button id="tab1" class="on" onclick="go(1)">① 组与支出<small>建组 · 加人 · 录支出</small></button>
+    <button id="tab2" onclick="go(2)">② 分账结果<small>净额 · 结算清单</small></button>
+    <button id="tab3" onclick="go(3)">③ 结算<small>testnet 逐笔转账</small></button>
+  </nav>
+
+  <!-- ============ 页1 组与支出 ============ -->
+  <section class="page on" id="page1">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2><span class="no">1</span>组</h2>
+          <p class="hint">公钥可后补：未填不阻塞记账，结算前补上即可。</p>
+          <label>组名（同时用作结算 memo 前缀）</label>
+          <input id="groupName" value="周末聚餐组">
+          <label>成员（加入顺序 = 余数与并列轧差的先后）</label>
+          <div id="members"></div>
+          <div class="row">
+            <div><label>昵称</label><input id="newName" placeholder="如：小王"></div>
+            <div><label>testnet 公钥（可后补）</label><input id="newPk" placeholder="G…（56 位）"></div>
+          </div>
+          <p class="err" id="memberErr"></p>
+          <button class="btn ghost" onclick="addMember()">＋ 加成员</button>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2><span class="no">2</span>记一笔共同支出</h2>
+          <div class="row">
+            <div><label>谁付的</label><select id="payer"></select></div>
+            <div><label>金额（XLM，单笔 ≤ 100000）</label><input id="amount" inputmode="decimal" placeholder="如：120 或 13.5"></div>
+          </div>
+          <label>备注</label>
+          <input id="note" placeholder="如：聚餐 / 打车 / 门票">
+          <label>谁参与（多选，默认全选）</label>
+          <div class="chips" id="parts"></div>
+          <p class="err" id="expErr"></p>
+          <button class="btn" onclick="addExpense()">记上这笔</button>
+        </div>
+        <div class="card">
+          <h2><span class="no">3</span>支出列表</h2>
+          <div id="expenses"></div>
+          <div class="total"><span>组总支出</span><span class="tv" id="totalAmt">0 XLM</span></div>
+          <button class="btn" onclick="go(2)">算分账 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 页2 分账结果 ============ -->
+  <section class="page" id="page2">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="no">1</span>每人净额</h2>
+        <p class="hint">净额 = 自己付出的 − 自己应摊的。应收为正、应付为负、零为「已平」；均分余数逐 1 stroop 给加入顺序最靠前者，结果可手算复现。</p>
+        <div id="nets"></div>
+        <div class="total"><span>净额合计（自检）</span><span id="netSum">0 XLM ✓</span></div>
+      </div>
+      <div class="card">
+        <h2><span class="no">2</span>结算清单（最少笔数）</h2>
+        <div id="plan"></div>
+        <p class="note" id="planNote"></p>
+        <button class="btn" id="toSettle" onclick="go(3)">生成结算清单并冻结 →</button>
+        <button class="btn ghost" onclick="go(1)">← 回去改支出</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 页3 结算 ============ -->
+  <section class="page" id="page3">
+    <div class="banner done" id="doneBanner">🎉 本组已结清</div>
+    <div class="banner frozen" id="frozenBanner"></div>
+    <div class="banner changed" id="changedBanner" style="display:none"></div>
+    <div class="card">
+      <h2><span class="no">1</span>testnet 转账（逐笔）</h2>
+      <p class="hint">逐笔发起、逐笔看状态；已成功条目锁定不可重发，失败可单独重试。金额以 stroop 整数字符串传递（见每笔小字），不经浮点。</p>
+      <div id="settleList"></div>
+      <p class="note">每笔带 memo：<b id="memoPrev"></b>。提交前校验付款方余额 ≥ 转账额 + 手续费预留；不足时明示差额并引导 friendbot 注资，不静默失败。私钥只存本地环境，不出现在本页任何位置。</p>
+    </div>
+    <div class="card">
+      <h2><span class="no">2</span>状态说明</h2>
+      <div class="transfer"><span class="person">示例甲</span><span class="arrow">→</span><span class="person">示例乙</span><span class="amt">10 XLM</span><span class="st">待发</span><button class="btn sm">发起转账</button></div>
+      <div class="transfer"><span class="person">示例甲</span><span class="arrow">→</span><span class="person">示例乙</span><span class="amt">10 XLM</span><span class="st doing">已提交 · 确认中</span><span class="hash">tx: 9f2c…a41b · <a href="#" onclick="return false">在 StellarExpert testnet 查询</a>（超时也保留此入口，不假报成功）</span></div>
+      <div class="transfer"><span class="person">示例甲</span><span class="arrow">→</span><span class="person">示例乙</span><span class="amt">10 XLM</span><span class="st ok">成功 ✓ 已锁定</span><span class="hash">tx: 7be1…0d9f · <a href="#" onclick="return false">StellarExpert testnet ↗</a></span></div>
+      <div class="transfer"><span class="person">示例甲</span><span class="arrow">→</span><span class="person">示例乙</span><span class="amt">10 XLM</span><span class="st bad">失败：余额不足，差 2.5 XLM</span><button class="btn sm ghost">friendbot 注资</button><button class="btn sm">重试</button></div>
+    </div>
+  </section>
+
+  <footer>
+    金额内部一律整数 stroop（1 XLM = 10<sup>7</sup> stroops，JS BigInt 计算、字符串传递），展示至多 7 位小数去尾零。<br>
+    仅 Stellar testnet 演示，不动真钱、不接主网。
+  </footer>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3>删除这笔支出？</h3>
+    <p id="modalText"></p>
+    <div class="row">
+      <button class="btn ghost" onclick="closeModal()">取消</button>
+      <button class="btn danger" onclick="confirmDelete()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===== 金额口径（PM-1 §4 + 木木 4 条定版裁决，RD-4 接口对齐）=====
+   - 内部整数 stroop，JS 一律 BigInt，跨接口传整数字符串，禁止浮点；
+   - 单笔录入上限 100000 XLM，超限拒绝；小数 >7 位直接拒绝不舍入；
+   - 均分余数、贪心轧差并列，均按加入顺序（成员数组下标）取先者；
+   - 结算清单生成后冻结快照，之后改单只影响下一轮。 */
+const STROOP = 10000000n;
+const MAX_STROOPS = 100000n * STROOP; // 单笔上限 100000 XLM
+let members = [ // 加入顺序即数组顺序
+  {name:"阿May", pk:"GMAY…DEMO"},
+  {name:"Ben",   pk:"GBEN…DEMO"},
+  {name:"小陈",   pk:"GCHEN…DEMO"},
+  {name:"Dana",  pk:""},            // 公钥未填：记账可、结算拦截
+];
+let expenses = [
+  {payer:0, stroops:120n*STROOP, note:"聚餐", parts:[0,1,2,3]},
+  {payer:1, stroops:40n*STROOP,  note:"打车", parts:[0,1,2]},   // 40/3 除不尽，走余数规则
+  {payer:3, stroops:60n*STROOP,  note:"门票", parts:[0,1,2,3]},
+];
+let settleState = {}; // key: from>to>stroops -> {status, hash}
+let pendingDelete = -1;
+let snapshot = null;  // 冻结的结算快照 {batch, memo, frozenAt, transfers:[{from,to,fromName,toName,stroops:"…"}]}
+let batchSeq = 0;
+
+function fmt(s){ // stroop BigInt -> XLM 字符串，至多 7 位小数去尾零
+  const neg = s < 0n; if(neg) s = -s;
+  const whole = s / STROOP, frac = (s % STROOP).toString().padStart(7,"0").replace(/0+$/,"");
+  return (neg?"-":"") + whole.toString() + (frac ? "."+frac : "") + " XLM";
+}
+function parseXlm(str){ // 字符串 -> {stroops} 或 {error}，全程不经浮点
+  const t = String(str).trim();
+  if(!t) return {error:"金额不能为空。"};
+  if(/^\d+\.\d{8,}$/.test(t))
+    return {error:"小数超过 7 位，已拒绝（不舍入、不截断）。最小单位是 0.0000001 XLM（1 stroop）。"};
+  const m = /^(\d+)(?:\.(\d{1,7}))?$/.exec(t);
+  if(!m) return {error:"金额格式不对：填大于 0 的数字，最多 7 位小数（如 13.5），不要用科学计数法。"};
+  const stroops = BigInt(m[1])*STROOP + BigInt((m[2]||"").padEnd(7,"0") || "0");
+  if(stroops <= 0n) return {error:"金额要大于 0。"};
+  if(stroops > MAX_STROOPS)
+    return {error:"单笔上限 100000 XLM，这笔超限已拒绝、未记入。拆成多笔再记。"};
+  return {stroops};
+}
+function shares(exp){ // 均分 + 余数逐 1 stroop 给加入顺序最靠前的 r 人
+  const n = BigInt(exp.parts.length);
+  const base = exp.stroops / n, r = Number(exp.stroops % n);
+  const ordered = [...exp.parts].sort((a,b)=>a-b); // 下标即加入顺序，与勾选顺序无关
+  const map = {};
+  ordered.forEach((idx,i)=> map[idx] = base + (i < r ? 1n : 0n));
+  return map;
+}
+function nets(){
+  const net = members.map(()=>0n);
+  for(const e of expenses){
+    net[e.payer] += e.stroops;
+    const sh = shares(e);
+    for(const k in sh) net[k] -= sh[k];
+  }
+  return net;
+}
+function planFromNet(net){ // 贪心轧差（UX-3 裁决口径，与 PM-1/oracle 一致）：每步重选当前最大应付 -> 最大应收，并列按加入顺序取先者；BigInt 全程
+  const bal = [...net];
+  const out = [];
+  for(;;){
+    let d = -1, c = -1; // 按加入序扫描、严格大于才替换 => 并列保留先加入者
+    for(let i = 0; i < bal.length; i++){
+      if(bal[i] < 0n && (d < 0 || -bal[i] > -bal[d])) d = i;
+      if(bal[i] > 0n && (c < 0 ||  bal[i] >  bal[c])) c = i;
+    }
+    if(d < 0 || c < 0) break;
+    const amt = -bal[d] < bal[c] ? -bal[d] : bal[c];
+    out.push({from:d, to:c, stroops:amt});
+    bal[d] += amt; bal[c] -= amt;
+  }
+  return out;
+}
+function plan(){ return planFromNet(nets()); }
+function freezeSnapshot(){ // 定版口径④：生成即冻结，条目/金额/收付款方逐项锁定
+  batchSeq++;
+  const group = (document.getElementById("groupName").value||"SplitOrbit").trim() || "SplitOrbit";
+  snapshot = {
+    batch: batchSeq,
+    memo: group + " / batch-" + batchSeq,
+    frozenAt: new Date().toLocaleTimeString("zh-CN",{hour12:false}),
+    transfers: plan().map(t=>({ // RD-4 字段：stroops 为整数字符串
+      from:t.from, to:t.to,
+      fromName:members[t.from].name, toName:members[t.to].name,
+      stroops:t.stroops.toString(),
+      amountXlm:fmt(t.stroops).replace(" XLM",""), // RD-4 接口金额字段：XLM 字符串，前端 BigInt 转 stroop
+    })),
+  };
+  settleState = {};
+}
+function liveDiffersFromSnapshot(){
+  if(!snapshot) return false;
+  const live = plan().map(t=>`${t.from}>${t.to}>${t.stroops}`);
+  const frozen = snapshot.transfers.map(t=>`${t.from}>${t.to}>${t.stroops}`);
+  return live.length!==frozen.length || live.some((k,i)=>k!==frozen[i]);
+}
+const esc = s => s.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const ava = (name,i)=>`<div class="ava av${i%6}">${esc(name[0]||"?")}</div>`;
+
+function render(){
+  // 顶栏统计
+  const total = expenses.reduce((a,e)=>a+e.stroops,0n);
+  document.getElementById("statTotal").innerHTML =
+    esc(fmt(total).replace(" XLM","")) + " <small>XLM</small>";
+  document.getElementById("statMembers").innerHTML = members.length + " <small>人</small>";
+  document.getElementById("statPlan").innerHTML = plan().length + " <small>笔转账</small>";
+  // 成员
+  document.getElementById("members").innerHTML = members.map((m,i)=>`
+    <div class="member">${ava(m.name,i)}
+      <div class="who"><div>${esc(m.name)}<span class="join">#${i+1} 加入</span></div>
+      ${m.pk ? `<div class="pk">${esc(m.pk)}</div>` : `<div class="nopk">公钥未填 · 结算前需补</div>
+        <div class="row" style="margin-top:5px"><input id="pk-${i}" placeholder="补填 G… 公钥" style="padding:7px 10px;font-size:12.5px">
+        <button class="btn sm ghost" style="flex:none" onclick="fillPk(${i})">补填</button></div>`}</div>
+    </div>`).join("") || `<div class="empty">还没有成员，先加人再记支出</div>`;
+  // 付款人下拉 + 参与人 chips（保留已选）
+  const payerSel = document.getElementById("payer");
+  const prevPayer = payerSel.value;
+  payerSel.innerHTML = members.map((m,i)=>`<option value="${i}">${esc(m.name)}</option>`).join("");
+  if(prevPayer !== "" && +prevPayer < members.length) payerSel.value = prevPayer;
+  const partsEl = document.getElementById("parts");
+  const prevOn = new Set([...partsEl.querySelectorAll(".chip.on")].map(c=>+c.dataset.i));
+  const firstRender = partsEl.children.length === 0;
+  partsEl.innerHTML = members.map((m,i)=>
+    `<button type="button" class="chip ${(firstRender||prevOn.has(i))?"on":""}" data-i="${i}" onclick="this.classList.toggle('on')">${esc(m.name)}</button>`).join("");
+  // 支出列表
+  document.getElementById("expenses").innerHTML = expenses.length ? expenses.map((e,i)=>`
+    <div class="exp"><div class="what">${esc(e.note||"（无备注）")}
+      <div class="meta">${esc(members[e.payer].name)} 付 · ${e.parts.map(p=>esc(members[p].name)).join("、")} 参与</div></div>
+      <span class="amt">${fmt(e.stroops)}</span>
+      <button class="del" onclick="askDelete(${i})">删除</button></div>`).join("")
+    : `<div class="empty">还没有支出<br>在上方记第一笔，或先加成员</div>`;
+  document.getElementById("totalAmt").textContent = fmt(total);
+  // 净额
+  const net = nets();
+  const maxAbs = net.reduce((a,v)=>{const x=v<0n?-v:v;return x>a?x:a;},0n);
+  document.getElementById("nets").innerHTML = members.map((m,i)=>{
+    const v = net[i];
+    const cls = v>0n?"pos":v<0n?"neg":"zero";
+    const label = v>0n?("应收 "+fmt(v)):v<0n?("应付 "+fmt(-v)):"已平";
+    const w = maxAbs===0n?0:Number((v<0n?-v:v)*100n/maxAbs);
+    const barBg = v>0n?"linear-gradient(90deg,#059669,#34d399)"
+                : v<0n?"linear-gradient(90deg,#e11d48,#fb7185)":"rgba(255,255,255,.15)";
+    return `<div class="net">${ava(m.name,i)}
+      <div class="who">${esc(m.name)}<div class="bar"><i style="width:${w}%;background:${barBg}"></i></div></div>
+      <span class="v ${cls}">${label}</span></div>`;
+  }).join("");
+  const sum = net.reduce((a,v)=>a+v,0n);
+  document.getElementById("netSum").textContent = fmt(sum) + (sum===0n?" ✓":" ✗ 异常");
+  // 结算清单（实时预览；进结算页时冻结）
+  const p = plan();
+  const nonzero = net.filter(v=>v!==0n).length;
+  document.getElementById("plan").innerHTML = p.length ? p.map(t=>`
+    <div class="transfer"><span class="person">${ava(members[t.from].name,t.from)}${esc(members[t.from].name)}</span>
+    <span class="arrow">→</span>
+    <span class="person">${ava(members[t.to].name,t.to)}${esc(members[t.to].name)}</span>
+    <span class="amt">${fmt(t.stroops)}</span>
+    <span class="stroops">stroops: "${t.stroops.toString()}"</span></div>`).join("")
+    : `<div class="empty">${members.length<=1?"单人组，无需结算":"全员已平，无需转账 🎉"}</div>`;
+  document.getElementById("planNote").textContent = p.length
+    ? `共 ${p.length} 笔（非零净额 ${nonzero} 人，上限 ${nonzero-1} 笔）。并列时按加入顺序轧差；按此清单转账后每人净额归零。`
+      + (snapshot ? `已冻结快照为 batch-${snapshot.batch}，此处为最新数据的下一轮预览。` : "")
+    : "";
+  const toSettle = document.getElementById("toSettle");
+  toSettle.disabled = !snapshot && p.length===0;
+  toSettle.textContent = snapshot ? `查看已冻结结算（batch-${snapshot.batch}）→` : "生成结算清单并冻结 →";
+  // 结算页：一律渲染冻结快照，不随改单变化（定版口径④）
+  const fb = document.getElementById("frozenBanner");
+  const cb = document.getElementById("changedBanner");
+  if(snapshot){
+    fb.textContent = `🔒 结算快照已冻结：batch-${snapshot.batch} · ${snapshot.frozenAt} 生成 · 共 ${snapshot.transfers.length} 笔。之后改单/删支出只影响下一轮，本清单逐项不变、已成功条目不回滚。`;
+    document.getElementById("memoPrev").textContent = snapshot.memo;
+    if(liveDiffersFromSnapshot()){
+      cb.style.display = "block";
+      cb.innerHTML = `⚠️ 数据已变动：上方仍是冻结的 batch-${snapshot.batch}，最新分账与它不同。`
+        + `<button class="btn sm" onclick="newRound()">按最新数据生成新一轮</button>`;
+    } else cb.style.display = "none";
+  } else { fb.textContent = ""; cb.style.display = "none"; }
+  const transfers = snapshot ? snapshot.transfers : [];
+  document.getElementById("settleList").innerHTML = transfers.length ? transfers.map(t=>{
+    const key = `${t.from}>${t.to}>${t.stroops}`;
+    const st = settleState[key] || {status:"待发"};
+    const fromPk = members[t.from] ? members[t.from].pk : "";
+    const toPk = members[t.to] ? members[t.to].pk : "";
+    const missing = !fromPk ? t.fromName : !toPk ? t.toName : "";
+    let action = "";
+    if(st.status==="待发") action = missing
+      ? `<span class="st bad">缺公钥：${esc(missing)} 未填，补填后可发</span>`
+      : `<button class="btn sm" onclick="sendTx('${key}')">发起转账</button>`;
+    else if(st.status==="已提交") action = `<span class="st doing">已提交 · 确认中</span>`;
+    else if(st.status==="成功") action = `<span class="st ok">成功 ✓ 已锁定</span>`;
+    else if(st.status==="失败") action = `<span class="st bad">失败</span><button class="btn sm" onclick="sendTx('${key}')">重试</button>`;
+    const hash = st.hash ? `<span class="hash">tx: ${st.hash} · <a href="#" onclick="return false">StellarExpert testnet ↗</a></span>` : "";
+    return `<div class="transfer"><span class="person">${ava(t.fromName,t.from)}${esc(t.fromName)}</span>
+      <span class="arrow">→</span>
+      <span class="person">${ava(t.toName,t.to)}${esc(t.toName)}</span>
+      <span class="amt">${fmt(BigInt(t.stroops))}</span>
+      <span class="st ${st.status==="成功"?"ok":st.status==="失败"?"bad":st.status==="已提交"?"doing":""}">${st.status}</span>${action}
+      <span class="stroops">amountXlm: "${t.amountXlm}" · stroops: "${t.stroops}" · memo: ${esc(snapshot.memo)}</span>${hash}</div>`;
+  }).join("") : `<div class="empty">没有待结算转账</div>`;
+  const allDone = transfers.length>0 &&
+    transfers.every(t=>(settleState[`${t.from}>${t.to}>${t.stroops}`]||{}).status==="成功");
+  document.getElementById("doneBanner").style.display = allDone ? "block" : "none";
+}
+function go(n){
+  if(n===3 && !snapshot && plan().length) freezeSnapshot(); // 首次进结算页 = 生成并冻结
+  [1,2,3].forEach(i=>{
+    document.getElementById("page"+i).classList.toggle("on", i===n);
+    document.getElementById("tab"+i).classList.toggle("on", i===n);
+  });
+  render(); window.scrollTo(0,0);
+}
+function newRound(){ // 显式生成新一轮才替换快照；有已成功/已提交条目先确认
+  const started = Object.values(settleState).some(s=>s.status==="成功"||s.status==="已提交");
+  if(started && !confirm("当前冻结清单已有已提交/已成功的转账。生成新一轮会按最新数据重算，请确认不会与已结清部分重复收付。继续？")) return;
+  freezeSnapshot(); render();
+}
+function showErr(id,msg){ const e=document.getElementById(id); e.textContent=msg; e.style.display=msg?"block":"none"; }
+function addMember(){
+  const name = document.getElementById("newName").value.trim();
+  const pk = document.getElementById("newPk").value.trim();
+  if(!name) return showErr("memberErr","昵称不能为空。");
+  if(members.some(m=>m.name===name)) return showErr("memberErr","已有同名成员，换个昵称区分。");
+  if(pk && !/^G[A-Z2-7]{55}$/.test(pk)) return showErr("memberErr","公钥格式不对：应为 G 开头 56 位。可先留空后补。");
+  showErr("memberErr","");
+  members.push({name,pk});
+  document.getElementById("newName").value=""; document.getElementById("newPk").value="";
+  render(); // 不动已冻结快照
+}
+function fillPk(i){
+  const pk = document.getElementById("pk-"+i).value.trim();
+  if(!/^G[A-Z2-7]{55}$/.test(pk)) return showErr("memberErr","公钥格式不对：应为 G 开头 56 位。");
+  showErr("memberErr",""); members[i].pk = pk; render();
+}
+function addExpense(){
+  const payer = +document.getElementById("payer").value;
+  const parsed = parseXlm(document.getElementById("amount").value);
+  const parts = [...document.querySelectorAll("#parts .chip.on")].map(c=>+c.dataset.i);
+  if(!members.length) return showErr("expErr","先加成员，再记支出。");
+  if(parsed.error) return showErr("expErr",parsed.error);
+  if(!parts.length) return showErr("expErr","至少选一位参与人。");
+  showErr("expErr","");
+  expenses.push({payer, stroops:parsed.stroops, note:document.getElementById("note").value.trim(), parts});
+  document.getElementById("amount").value=""; document.getElementById("note").value="";
+  render(); // 不动已冻结快照：改单只影响下一轮，结算页会明示差异
+}
+function askDelete(i){
+  pendingDelete = i;
+  const e = expenses[i];
+  document.getElementById("modalText").textContent =
+    `「${e.note||"无备注"}」${fmt(e.stroops)}，${members[e.payer].name} 付。删除后分账重新计算`
+    + (snapshot ? `；已冻结的结算 batch-${snapshot.batch} 不受影响，只影响下一轮。` : "。");
+  document.getElementById("modalBg").style.display = "flex";
+}
+function closeModal(){ document.getElementById("modalBg").style.display="none"; pendingDelete=-1; }
+function confirmDelete(){
+  if(pendingDelete>=0) expenses.splice(pendingDelete,1);
+  closeModal(); render(); // 不动已冻结快照
+}
+function sendTx(key){ // 演示模拟：待发/失败 -> 已提交 -> 成功（真实实现以链上轮询为准）
+  if(settleState[key] && settleState[key].status==="成功") return; // 幂等锁定
+  settleState[key] = {status:"已提交", hash:"demo"+Math.random().toString(16).slice(2,10)+"…"};
+  render();
+  setTimeout(()=>{ settleState[key].status="成功"; render(); }, 1200);
+}
+render();
+</script>
+</body>
+</html>

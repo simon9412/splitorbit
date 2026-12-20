@@ -1,0 +1,20 @@
+{
+  "network": "Stellar testnet",
+  "horizon": "https://horizon-testnet.stellar.org",
+  "account_a": "GBWDKBFNEI2HI5W6BRGKP2RDMPGVOZQ5DR6IHSQFYUC3GO46M2SPQK24",
+  "account_b": "GAYIC6M6SY4WBSIGKZA5EJCFE27UXNOT26VJJTCPJSZTWNF76LDT6GKR",
+  "friendbot_tx_a": "263375511a1f142eda3892f85a9fea44e298c78158f3dbfc180838b1677686ac",
+  "friendbot_tx_b": "f6047a44bb55ff4733fe331bcc903e5fd348a42047051d2a21d2b21335cd81a9",
+  "balance_a_before": "10000.0000000",
+  "balance_b_before": "10000.0000000",
+  "payment_amount_xlm": "10",
+  "payment_memo": "SplitOrbit RD-1",
+  "payment_tx_hash": "ba909e57dea8e9b2abc22ee53b8c70d61f2c8143efaf372b87fd952dfbcd957b",
+  "payment_ledger": 6347214,
+  "payment_successful": true,
+  "balance_a_after": "9989.9999900",
+  "balance_b_after": "10010.0000000",
+  "explorer_tx": "https://stellar.expert/explorer/testnet/tx/ba909e57dea8e9b2abc22ee53b8c70d61f2c8143efaf372b87fd952dfbcd957b",
+  "explorer_a": "https://stellar.expert/explorer/testnet/account/GBWDKBFNEI2HI5W6BRGKP2RDMPGVOZQ5DR6IHSQFYUC3GO46M2SPQK24",
+  "explorer_b": "https://stellar.expert/explorer/testnet/account/GAYIC6M6SY4WBSIGKZA5EJCFE27UXNOT26VJJTCPJSZTWNF76LDT6GKR"
+}

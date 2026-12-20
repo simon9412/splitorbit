@@ -1,0 +1,22 @@
+{
+  "5a51a93f5673e91335f19ee485d479f19084243fcb40cdc687427422e1b5fd01": {
+    "tx_hash": "5d6a4a5d822a40fe98c3e05744b0665001b52bf77dd0a7366ebfe61f04bbe660",
+    "memo": "SO-RD3-5a51a93f5673",
+    "from": "B",
+    "to": "A",
+    "amount_xlm": "0.6666666",
+    "ledger": 6347297,
+    "source_balance_before_xlm": "10010",
+    "source_balance_after_xlm": "10009.3333234"
+  },
+  "548cca9e76e5dc4177b0441b6bb05d76f4760f41415918ca732cf2430638b895": {
+    "tx_hash": "42a50a85616a61828772faafc2676494287baa158bead20c21c66c6dac00425e",
+    "memo": "SO-RD3-548cca9e76e5",
+    "from": "C",
+    "to": "A",
+    "amount_xlm": "4.6666666",
+    "ledger": 6347319,
+    "source_balance_before_xlm": "10000",
+    "source_balance_after_xlm": "9995.3333234"
+  }
+}
