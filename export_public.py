@@ -38,10 +38,8 @@ INCLUDE_FILES = [
     ".gitignore",
 ]
 INCLUDE_DIRS = ["core", "tests", "evidence"]
-# ux pages: prefer ux/ in this tree; fall back to the legacy location
-# back to the sibling ux/splitorbit-20261220/ in the internal repo. Either
-# way they land as ux/ in the public tree.
-UX_CANDIDATES = [HERE / "ux", HERE.parent / "ux" / "splitorbit-20261220"]
+# ux pages live in ux/ at the repo root and land as ux/ in the public tree.
+UX_CANDIDATES = [HERE / "ux"]
 
 EXCLUDED_DIRS = {"pm", "qa", "docs", "__pycache__", ".venv", ".git"}
 EXCLUDED_NAMES = {"accounts.local.json"}
